@@ -405,19 +405,33 @@ class _IntlPhoneFieldState extends State<IntlPhoneField> {
       ),
       style: widget.style,
       onSaved: (value) {
+        String normalizedValue = value!;
+        if ((_selectedCountry.code == 'BE' || _selectedCountry.code == 'FR') &&
+            value.isNotEmpty &&
+            value.startsWith('0')) {
+          normalizedValue = value.substring(1);
+        }
+
         widget.onSaved?.call(
           PhoneNumber(
             countryISOCode: _selectedCountry.code,
             countryCode: '+${_selectedCountry.dialCode}${_selectedCountry.regionCode}',
-            number: value!,
+            number: normalizedValue,
           ),
         );
       },
       onChanged: (value) async {
+        String normalizedValue = value;
+        if ((_selectedCountry.code == 'BE' || _selectedCountry.code == 'FR') &&
+            value.isNotEmpty &&
+            value.startsWith('0')) {
+          normalizedValue = value.substring(1);
+        }
+
         final phoneNumber = PhoneNumber(
           countryISOCode: _selectedCountry.code,
           countryCode: '+${_selectedCountry.fullCountryCode}',
-          number: value,
+          number: normalizedValue,
         );
 
         if (widget.autovalidateMode != AutovalidateMode.disabled) {
@@ -429,9 +443,22 @@ class _IntlPhoneFieldState extends State<IntlPhoneField> {
       validator: (value) {
         if (value == null || !isNumeric(value)) return validatorMessage;
         if (!widget.disableLengthCheck) {
-          return value.length >= _selectedCountry.minLength && value.length <= _selectedCountry.maxLength
-              ? null
-              : widget.invalidNumberMessage;
+          bool hasLeadingZero = false;
+          if ((_selectedCountry.code == 'BE' || _selectedCountry.code == 'FR') &&
+              value.isNotEmpty &&
+              value.startsWith('0')) {
+            hasLeadingZero = true;
+          }
+
+          int minLength = _selectedCountry.minLength;
+          int maxLength = _selectedCountry.maxLength;
+
+          if (hasLeadingZero) {
+            minLength = _selectedCountry.minLength + 1;
+            maxLength = _selectedCountry.maxLength + 1;
+          }
+
+          return value.length >= minLength && value.length <= maxLength ? null : widget.invalidNumberMessage;
         }
 
         return validatorMessage;
