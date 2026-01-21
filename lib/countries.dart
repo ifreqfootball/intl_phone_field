@@ -3936,8 +3936,8 @@ const List<Country> countries = [
     flag: "🇱🇺",
     code: "LU",
     dialCode: "352",
-    minLength: 11,
-    maxLength: 11,
+    minLength: 8,
+    maxLength: 8,
   ),
   Country(
     name: "Macao",
